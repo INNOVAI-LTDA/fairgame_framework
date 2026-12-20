@@ -1,0 +1,1 @@
+"""Orquestração de simulações, forks contrafactuais e verificação DT-Emul."""

@@ -1,0 +1,31 @@
+Metadata-Version: 2.4
+Name: fairgame
+Version: 0.1.0
+Summary: Framework experimental para Enterprise Digital Twins com Teoria dos Jogos (EDT + Game Theory)
+Author: FAIRGAME R&D Team
+License: MIT
+Keywords: digital-twin,game-theory,simulation,enterprise,fuzzy-logic
+Classifier: Development Status :: 3 - Alpha
+Classifier: Intended Audience :: Science/Research
+Classifier: License :: OSI Approved :: MIT License
+Classifier: Programming Language :: Python :: 3.10
+Classifier: Programming Language :: Python :: 3.11
+Classifier: Programming Language :: Python :: 3.12
+Classifier: Topic :: Scientific/Engineering :: Artificial Intelligence
+Requires-Python: >=3.10
+Description-Content-Type: text/markdown
+Requires-Dist: pydantic>=2.5.0
+Provides-Extra: dev
+Requires-Dist: pytest>=7.4.0; extra == "dev"
+Requires-Dist: pytest-cov>=4.1.0; extra == "dev"
+Requires-Dist: pytest-benchmark>=4.0.0; extra == "dev"
+Requires-Dist: hypothesis>=6.88.0; extra == "dev"
+Provides-Extra: simulation
+Requires-Dist: numpy>=1.26.0; extra == "simulation"
+Requires-Dist: scipy>=1.11.0; extra == "simulation"
+Requires-Dist: pandas>=2.1.0; extra == "simulation"
+Provides-Extra: llm
+Requires-Dist: openai>=1.10.0; extra == "llm"
+Requires-Dist: tenacity>=8.2.0; extra == "llm"
+Provides-Extra: all
+Requires-Dist: fairgame[dev,llm,simulation]; extra == "all"

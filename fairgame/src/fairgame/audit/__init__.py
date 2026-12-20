@@ -1,0 +1,1 @@
+"""Métricas de auditoria, ablação de narrativa e testes de equivalência (TOST)."""

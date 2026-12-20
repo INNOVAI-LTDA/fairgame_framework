@@ -1,0 +1,12 @@
+pyproject.toml
+src/fairgame/__init__.py
+src/fairgame.egg-info/PKG-INFO
+src/fairgame.egg-info/SOURCES.txt
+src/fairgame.egg-info/dependency_links.txt
+src/fairgame.egg-info/requires.txt
+src/fairgame.egg-info/top_level.txt
+src/fairgame/audit/__init__.py
+src/fairgame/contracts/__init__.py
+src/fairgame/contracts/v2/__init__.py
+src/fairgame/engines/__init__.py
+src/fairgame/simulation/__init__.py

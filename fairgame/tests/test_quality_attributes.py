@@ -1,0 +1,231 @@
+"""Testes de verificação dos atributos de qualidade (E2.6 / UC02.4 / UC03.4 / UC04.4).
+
+Rastreabilidade: R&D-QualityAttributes.md (QA-PERF-01, QA-REL-01, QA-VER-01).
+"""
+
+from __future__ import annotations
+
+import json
+import time
+from typing import List
+
+import pytest
+
+from fairgame.contracts.v2 import (
+    CournotSpec,
+    GameSpec,
+    SharedDecisionObject,
+    ShapleySpec,
+)
+from fairgame.engines import BayesianMCEngine, GameTheoryEngine, PMSDEngine, RuleFuzzyEngine
+
+
+# ==============================================================================
+# QA-PERF-01: Performance (RuleFuzzyEngine)
+# Meta: ≤ 1.0 ms (p95) para a massa completa de 10 passos.
+# ==============================================================================
+
+
+class TestQAPERF01_RuleFuzzy_Performance:
+    def test_latency_p95_under_1ms(self, engine: RuleFuzzyEngine, enterprise_input):
+        """Latência p95 de execução é ≤ 1.0 ms para a massa completa."""
+        latencies_ms = []
+        num_runs = 100
+        
+        for _ in range(num_runs):
+            start = time.perf_counter()
+            for step in enterprise_input.steps:
+                engine.evaluate_step(step, enterprise_input.policies)
+            elapsed_ms = (time.perf_counter() - start) * 1000
+            latencies_ms.append(elapsed_ms)
+        
+        latencies_ms.sort()
+        p95_index = int(0.95 * num_runs)
+        p95_latency = latencies_ms[p95_index]
+        
+        assert p95_latency <= 1.0, f"Latência p95 de {p95_latency:.3f} ms excede a meta de 1.0 ms."
+
+
+# ==============================================================================
+# QA-PERF-01 (Adaptado): Performance (BayesianMCEngine)
+# Meta: ≤ 50.0 ms (p95) para 10.000 iterações × 10 passos.
+# ==============================================================================
+
+
+class TestQAPERF01_MC_Performance:
+    def test_mc_latency_p95_under_50ms(self, enterprise_input):
+        """Latência p95 do Monte Carlo é ≤ 50.0 ms para 10.000 iterações."""
+        engine = BayesianMCEngine(seed=42)
+        latencies_ms = []
+        num_runs = 20
+        
+        for _ in range(num_runs):
+            start = time.perf_counter()
+            engine.run_monte_carlo(enterprise_input, mc_iterations=10000)
+            elapsed_ms = (time.perf_counter() - start) * 1000
+            latencies_ms.append(elapsed_ms)
+        
+        latencies_ms.sort()
+        p95_index = int(0.95 * num_runs)
+        p95_latency = latencies_ms[min(p95_index, len(latencies_ms) - 1)]
+        
+        assert p95_latency <= 50.0, f"Latência p95 do MC de {p95_latency:.3f} ms excede a meta de 50.0 ms."
+
+
+# ==============================================================================
+# QA-PERF-01 (Adaptado): Performance (PMSDEngine)
+# Meta: ≤ 100.0 ms (p95) para 18 meses × 1 processo.
+# ==============================================================================
+
+
+class TestQAPERF01_PMSD_Performance:
+    def test_pmsd_latency_p95_under_100ms(self, enterprise_input):
+        """Latência p95 do PMSD é ≤ 100.0 ms para 18 meses × 1 processo."""
+        engine = PMSDEngine(seed=42)
+        latencies_ms = []
+        num_runs = 50
+        
+        for _ in range(num_runs):
+            start = time.perf_counter()
+            engine.run_simulation(enterprise_input)
+            elapsed_ms = (time.perf_counter() - start) * 1000
+            latencies_ms.append(elapsed_ms)
+        
+        latencies_ms.sort()
+        p95_index = int(0.95 * num_runs)
+        p95_latency = latencies_ms[min(p95_index, len(latencies_ms) - 1)]
+        
+        assert p95_latency <= 100.0, f"Latência p95 do PMSD de {p95_latency:.3f} ms excede a meta de 100.0 ms."
+
+
+# ==============================================================================
+# QA-PERF-01 (Adaptado): Performance (GameTheoryEngine)
+# Meta: ≤ 10.0 ms (p95) para jogos com até 15 jogadores ou 10 firmas.
+# ==============================================================================
+
+
+class TestQAPERF01_GameTheory_Performance:
+    def test_game_theory_latency_p95_under_10ms(self):
+        """Latência p95 do GameTheory é ≤ 10.0 ms para jogos padrão."""
+        engine = GameTheoryEngine(seed=42)
+        latencies_ms = []
+        num_runs = 100
+        
+        # Especificações de teste representativas
+        specs = [
+            GameSpec(
+                game_id="TEST-SHAPLEY",
+                game_type="shapley",
+                shapley_spec=ShapleySpec(
+                    players=["P1", "P2", "P3"],
+                    coalition_values={"P1": 10.0, "P2": 15.0, "P3": 20.0, "P1,P2": 22.0, "P1,P3": 27.0, "P2,P3": 32.0, "P1,P2,P3": 40.0},
+                ),
+            ),
+            GameSpec(
+                game_id="TEST-COURNOT",
+                game_type="cournot",
+                cournot_spec=CournotSpec(
+                    demand_intercept=100.0, demand_slope=1.0,
+                    firms=["F1", "F2", "F3"],
+                    marginal_costs={"F1": 20.0, "F2": 20.0, "F3": 20.0},
+                ),
+            ),
+        ]
+        
+        for _ in range(num_runs):
+            start = time.perf_counter()
+            for spec in specs:
+                engine.solve_game(spec)
+            elapsed_ms = (time.perf_counter() - start) * 1000
+            latencies_ms.append(elapsed_ms)
+        
+        latencies_ms.sort()
+        p95_index = int(0.95 * num_runs)
+        p95_latency = latencies_ms[min(p95_index, len(latencies_ms) - 1)]
+        
+        assert p95_latency <= 10.0, f"Latência p95 do GameTheory de {p95_latency:.3f} ms excede a meta de 10.0 ms."
+
+
+# ==============================================================================
+# QA-REL-01: Reliability (Reprodutibilidade Determinística)
+# Meta: 100% de identidade bitwise entre execuções com o mesmo seed.
+# ==============================================================================
+
+
+class TestQAREL01_Reproducibility:
+    def test_rule_fuzzy_bitwise_identity(self, engine: RuleFuzzyEngine, enterprise_input):
+        """RuleFuzzy: Duas execuções consecutivas produzem outputs serializados idênticos."""
+        def run_and_serialize() -> str:
+            decisions: List[SharedDecisionObject] = []
+            for step in enterprise_input.steps:
+                decisions.extend(engine.evaluate_step(step, enterprise_input.policies))
+            return json.dumps([d.model_dump() for d in decisions], sort_keys=True, ensure_ascii=False)
+        
+        assert run_and_serialize() == run_and_serialize()
+
+    def test_mc_bitwise_identity(self, enterprise_input):
+        """BayesianMC: Mesmo seed produz percentis e projeções idênticos."""
+        engine1 = BayesianMCEngine(seed=42)
+        engine2 = BayesianMCEngine(seed=42)
+        
+        proj1 = engine1.run_monte_carlo(enterprise_input, mc_iterations=10000)
+        proj2 = engine2.run_monte_carlo(enterprise_input, mc_iterations=10000)
+        
+        dump1 = json.dumps([sp.model_dump() for sp in proj1.step_projections], sort_keys=True)
+        dump2 = json.dumps([sp.model_dump() for sp in proj2.step_projections], sort_keys=True)
+        
+        assert dump1 == dump2, "Falha na reprodutibilidade do Monte Carlo: outputs não são idênticos."
+
+    def test_pmsd_bitwise_identity(self, enterprise_input):
+        """PMSD: Mesmo seed produz séries temporais idênticas."""
+        engine1 = PMSDEngine(seed=42)
+        engine2 = PMSDEngine(seed=42)
+        
+        results1 = engine1.run_simulation(enterprise_input)
+        results2 = engine2.run_simulation(enterprise_input)
+        
+        dump1 = json.dumps([{"stock_series": r.stock_series, "flow_series": r.flow_series} for r in results1], sort_keys=True)
+        dump2 = json.dumps([{"stock_series": r.stock_series, "flow_series": r.flow_series} for r in results2], sort_keys=True)
+        
+        assert dump1 == dump2, "Falha na reprodutibilidade do PMSD: séries não são idênticas."
+
+    def test_game_theory_bitwise_identity(self):
+        """GameTheory: Mesmo seed produz equilíbrios e atribuições idênticos."""
+        engine1 = GameTheoryEngine(seed=42)
+        engine2 = GameTheoryEngine(seed=42)
+        
+        spec = GameSpec(
+            game_id="TEST-REPRO",
+            game_type="cournot",
+            cournot_spec=CournotSpec(
+                demand_intercept=100.0, demand_slope=1.0,
+                firms=["F1", "F2"],
+                marginal_costs={"F1": 20.0, "F2": 20.0},
+            ),
+        )
+        
+        r1 = engine1.solve_game(spec)
+        r2 = engine2.solve_game(spec)
+        
+        assert r1.cournot_quantities == r2.cournot_quantities
+        assert r1.market_price == r2.market_price
+
+
+# ==============================================================================
+# QA-VER-01: Verifiability (Auditabilidade de Decisões)
+# Meta: 100% dos SDOs emitidos devem ter rastreabilidade completa.
+# ==============================================================================
+
+
+class TestQAVER01_Verifiability:
+    def test_complete_traceability_in_all_sdos(self, engine: RuleFuzzyEngine, enterprise_input):
+        """100% dos SDOs possuem step_id, policy_id e rationale não vazio."""
+        decisions: List[SharedDecisionObject] = []
+        for step in enterprise_input.steps:
+            decisions.extend(engine.evaluate_step(step, enterprise_input.policies))
+            
+        for sdo in decisions:
+            assert sdo.step_id, "step_id está vazio ou ausente"
+            assert "policy_id" in sdo.model_dump(), "policy_id ausente no schema"
+            assert isinstance(sdo.private_rationale, str) and len(sdo.private_rationale.strip()) > 0
+            assert isinstance(sdo.public_statement, str) and len(sdo.public_statement.strip()) > 0
