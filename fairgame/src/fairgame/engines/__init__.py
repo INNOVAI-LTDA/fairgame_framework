@@ -1,7 +1,8 @@
-"""Motores de decisão plugáveis (Rule, Bayesian, PMSD, Game, LLM)."""
+"""Motores de decisão plugáveis (Rule, Bayesian, PMSD, Game, AIF, LLM)."""
 
+from .active_inference import ActiveInferenceEngine  # NOVO
 from .bayesian_mc import BayesianMCEngine
-from .game_theory import GameTheoryEngine  # NOVO
+from .game_theory import GameTheoryEngine
 from .pmsd import PMSDEngine
 from .rule_fuzzy import RuleFuzzyEngine
 
@@ -10,4 +11,5 @@ __all__ = [
     "BayesianMCEngine",
     "PMSDEngine",
     "GameTheoryEngine",
+    "ActiveInferenceEngine",
 ]

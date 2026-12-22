@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 import time
+import math
 from typing import List
 
 import pytest
@@ -229,3 +230,114 @@ class TestQAVER01_Verifiability:
             assert "policy_id" in sdo.model_dump(), "policy_id ausente no schema"
             assert isinstance(sdo.private_rationale, str) and len(sdo.private_rationale.strip()) > 0
             assert isinstance(sdo.public_statement, str) and len(sdo.public_statement.strip()) > 0
+            
+# ==============================================================================
+# QA-PERF-01 (Adaptado): Performance (ActiveInferenceEngine)
+# Meta: ≤ 50.0 ms (p95) para 100 timesteps.
+# ==============================================================================
+
+
+class TestQAPERF01_AIF_Performance:
+    def test_aif_latency_p95_under_50ms(self):
+        """Latência p95 do ActiveInference é ≤ 50.0 ms para 100 timesteps."""
+        from fairgame.contracts.v2 import AIFMatrices, AgentProfile
+        from fairgame.engines import ActiveInferenceEngine
+        
+        # Configuração do bandit two-armed
+        aif_matrices = AIFMatrices(
+            n_states=2,
+            n_obs=2,
+            n_actions=2,
+            A=[[1.0, 0.0], [0.0, 1.0]],
+            B=[
+                [[1.0, 0.0], [1.0, 0.0]],
+                [[0.0, 1.0], [0.0, 1.0]],
+            ],
+            C=[0.9, 0.1],
+            D=[0.5, 0.5],
+        )
+        
+        agent_profile = AgentProfile(
+            agent_id="AGENT-PERF-TEST",
+            aif_matrices=aif_matrices,
+            action_ids=["A0", "A1"],
+            observation_ids=["O0", "O1"],
+            state_ids=["S0", "S1"],
+            vfe_tolerance=1e-6,
+            max_vfe_iterations=100,
+            efe_temperature=1.0,
+        )
+        
+        engine = ActiveInferenceEngine(seed=42)
+        observations = ["O0"] * 100
+        latencies_ms = []
+        num_runs = 50
+        
+        for _ in range(num_runs):
+            start = time.perf_counter()
+            engine.run_sequence(agent_profile, observations)
+            elapsed_ms = (time.perf_counter() - start) * 1000
+            latencies_ms.append(elapsed_ms)
+        
+        latencies_ms.sort()
+        p95_index = int(0.95 * num_runs)
+        p95_latency = latencies_ms[min(p95_index, len(latencies_ms) - 1)]
+        
+        assert p95_latency <= 50.0, (
+            f"Latência p95 do AIF de {p95_latency:.3f} ms excede a meta de 50.0 ms."
+        )
+
+
+# ==============================================================================
+# QA-REL-01: Reliability (Reprodutibilidade Determinística)
+# Adicionar método test_aif_bitwise_identity à classe TestQAREL01_Reproducibility
+# ==============================================================================
+
+
+class TestQAREL01_Reproducibility:
+    # ... (métodos existentes mantidos) ...
+    
+    def test_aif_bitwise_identity(self):
+        """ActiveInference: Mesmo seed produz sequências idênticas."""
+        from fairgame.contracts.v2 import AIFMatrices, AgentProfile
+        from fairgame.engines import ActiveInferenceEngine
+        
+        aif_matrices = AIFMatrices(
+            n_states=2,
+            n_obs=2,
+            n_actions=2,
+            A=[[1.0, 0.0], [0.0, 1.0]],
+            B=[
+                [[1.0, 0.0], [1.0, 0.0]],
+                [[0.0, 1.0], [0.0, 1.0]],
+            ],
+            C=[0.9, 0.1],
+            D=[0.5, 0.5],
+        )
+        
+        agent_profile = AgentProfile(
+            agent_id="AGENT-REL-TEST",
+            aif_matrices=aif_matrices,
+            action_ids=["A0", "A1"],
+            observation_ids=["O0", "O1"],
+            state_ids=["S0", "S1"],
+            vfe_tolerance=1e-6,
+            max_vfe_iterations=100,
+            efe_temperature=1.0,
+        )
+        
+        engine1 = ActiveInferenceEngine(seed=42)
+        engine2 = ActiveInferenceEngine(seed=42)
+        
+        observations = ["O0"] * 15
+        sequence1 = engine1.run_sequence(agent_profile, observations)
+        sequence2 = engine2.run_sequence(agent_profile, observations)
+        
+        # Verificar identidade bitwise das sequências
+        for r1, r2 in zip(sequence1.results, sequence2.results):
+            assert r1.posterior_beliefs == r2.posterior_beliefs
+            assert r1.prior_beliefs == r2.prior_beliefs
+            assert r1.selected_action == r2.selected_action
+            assert r1.selected_policy == r2.selected_policy
+            assert math.isclose(r1.vfe, r2.vfe, rel_tol=1e-9)
+            assert r1.efe_per_policy == r2.efe_per_policy
