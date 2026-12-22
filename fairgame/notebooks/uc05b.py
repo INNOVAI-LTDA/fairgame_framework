@@ -64,30 +64,24 @@ from fairgame.contracts.v2 import (
 from fairgame.engines import ActiveInferenceEngine
 
 print("=" * 70)
-print("VALIDAÇÃO UC05.2: ActiveInferenceEngine (Opção B)")
+print("DIAGNÓSTICO UC05.2: ActiveInferenceEngine (Opção B)")
 print("=" * 70)
 
 # ============================================================================
-# Cenário 1: Bandit Two-Armed (solução analítica conhecida)
+# Cenário 1: Bandit Two-Armed (matrizes B diferenciadas)
 # ============================================================================
 print("\n" + "-" * 70)
 print("Cenário 1: Bandit Two-Armed")
 print("-" * 70)
-
-# Matrizes do POMDP
-# A: observações revelam estado perfeitamente (identidade)
-# B: ações não mudam estado (identidade)
-# C: preferência por O0
-# D: crença inicial uniforme
 
 aif_matrices = AIFMatrices(
     n_states=2,
     n_obs=2,
     n_actions=2,
     A=[[1.0, 0.0], [0.0, 1.0]],
-    B=[[[1.0, 0.0], [0.0, 1.0]], [[1.0, 0.0], [0.0, 1.0]]],
-    C=[0.9, 0.1],  # preferência por O0
-    D=[0.5, 0.5],  # crença inicial uniforme
+    B=[[[1.0, 0.0], [1.0, 0.0]], [[0.0, 1.0], [0.0, 1.0]]],
+    C=[0.9, 0.1],
+    D=[0.5, 0.5],
 )
 
 agent_profile = AgentProfile(
@@ -101,99 +95,121 @@ agent_profile = AgentProfile(
     efe_temperature=1.0,
 )
 
-print(f"✅ Matrizes validadas (soma das linhas = 1.0)")
-print(f"   A: {aif_matrices.A}")
-print(f"   C: {aif_matrices.C}")
-print(f"   D: {aif_matrices.D}")
+print(f"✅ Matrizes validadas")
+print(f"   C (preferências): {aif_matrices.C}")
+print(f"   B[A0]: leva a S0 → O0")
+print(f"   B[A1]: leva a S1 → O1")
 
-# Executar sequência de 15 timesteps com observação O0 constante
+# ============================================================================
+# DIAGNÓSTICO: Calcular EFE manualmente para comparar com o motor
+# ============================================================================
+print("\n" + "-" * 70)
+print("DIAGNÓSTICO: Cálculo Manual de EFE (t=0)")
+print("-" * 70)
+
+# Estado inicial
+posterior = np.array([1.0, 0.0])  # Após observar O0 com A=identidade
+C = np.array([0.9, 0.1])
+A = np.array([[1.0, 0.0], [0.0, 1.0]])
+B = np.array([[[1.0, 0.0], [1.0, 0.0]], [[0.0, 1.0], [0.0, 1.0]]])
+
+EPSILON = 1e-12
+
+def safe_log(x):
+    return np.log(np.maximum(x, EPSILON))
+
+# Para A0: predicted_state = (1, 0), predicted_obs = (1, 0)
+predicted_state_A0 = np.array([1.0, 0.0])
+predicted_obs_A0 = np.array([1.0, 0.0])
+
+# Para A1: predicted_state = (0, 1), predicted_obs = (0, 1)
+predicted_state_A1 = np.array([0.0, 1.0])
+predicted_obs_A1 = np.array([0.0, 1.0])
+
+# Cálculo de valores epistêmicos
+entropy_posterior = -np.sum(posterior * safe_log(posterior))
+entropy_predicted_A0 = -np.sum(predicted_state_A0 * safe_log(predicted_state_A0))
+entropy_predicted_A1 = -np.sum(predicted_state_A1 * safe_log(predicted_state_A1))
+
+epistemic_A0 = entropy_predicted_A0 - entropy_posterior
+epistemic_A1 = entropy_predicted_A1 - entropy_posterior
+
+# Cálculo de valores pragmáticos (fórmula atual do motor)
+log_q_obs_A0 = safe_log(predicted_obs_A0)
+log_q_obs_A1 = safe_log(predicted_obs_A1)
+log_C = safe_log(C)
+
+pragmatic_A0_original = float(np.sum(predicted_obs_A0 * (log_q_obs_A0 - log_C)))
+pragmatic_A1_original = float(np.sum(predicted_obs_A1 * (log_q_obs_A1 - log_C)))
+
+# EFE (fórmula atual: efe = epistemic - pragmatic)
+efe_A0_original = epistemic_A0 - pragmatic_A0_original
+efe_A1_original = epistemic_A1 - pragmatic_A1_original
+
+print(f"\n📊 Cálculo Manual (Fórmula Atual do Motor):")
+print(f"   Entropia do posterior: {entropy_posterior:.4f}")
+print(f"   Entropia predicted_state A0: {entropy_predicted_A0:.4f}")
+print(f"   Entropia predicted_state A1: {entropy_predicted_A1:.4f}")
+print(f"\n   Para A0:")
+print(f"     epistemic_value = {epistemic_A0:.4f}")
+print(f"     pragmatic_value = {pragmatic_A0_original:.4f}")
+print(f"     EFE = {epistemic_A0:.4f} - {pragmatic_A0_original:.4f} = {efe_A0_original:.4f}")
+print(f"\n   Para A1:")
+print(f"     epistemic_value = {epistemic_A1:.4f}")
+print(f"     pragmatic_value = {pragmatic_A1_original:.4f}")
+print(f"     EFE = {epistemic_A1:.4f} - {pragmatic_A1_original:.4f} = {efe_A1_original:.4f}")
+
+print(f"\n🎯 Análise:")
+print(f"   EFE(A0) = {efe_A0_original:.4f}")
+print(f"   EFE(A1) = {efe_A1_original:.4f}")
+print(f"   Diferença: EFE(A0) - EFE(A1) = {efe_A0_original - efe_A1_original:.4f}")
+print(f"   Qual é menor? {'A0' if efe_A0_original < efe_A1_original else 'A1'}")
+
+# Softmax sobre -EFE (como o motor faz)
+neg_efe = np.array([-efe_A0_original, -efe_A1_original])
+neg_efe_shifted = neg_efe - neg_efe.max()
+exp_efe = np.exp(neg_efe_shifted / 1.0)
+probabilities = exp_efe / exp_efe.sum()
+
+print(f"\n🎲 Softmax sobre -EFE:")
+print(f"   -EFE(A0) = {-efe_A0_original:.4f}")
+print(f"   -EFE(A1) = {-efe_A1_original:.4f}")
+print(f"   P(A0) = {probabilities[0]:.4f}")
+print(f"   P(A1) = {probabilities[1]:.4f}")
+print(f"   Ação escolhida: {'A0' if probabilities[0] > probabilities[1] else 'A1'}")
+
+# ============================================================================
+# Executar o motor e comparar
+# ============================================================================
+print("\n" + "-" * 70)
+print("Execução do Motor (5 timesteps)")
+print("-" * 70)
+
 engine = ActiveInferenceEngine(seed=42)
-observations = ["O0"] * 15
-
+observations = ["O0"] * 5
 sequence = engine.run_sequence(agent_profile, observations)
 
-print(f"\n✅ Sequência executada: {sequence.total_timesteps} timesteps")
-print(f"   VFE médio: {sequence.mean_vfe:.4f}")
-print(f"   Taxa de convergência: {sequence.convergence_rate:.2%}")
-
-# ============================================================================
-# Validação de Invariantes (CA-02, CA-03, CA-04, CA-05)
-# ============================================================================
-print("\n" + "-" * 70)
-print("Validação de Invariantes")
-print("-" * 70)
-
-all_valid = True
-for result in sequence.results:
-    # CA-02: crenças somam 1.0
-    belief_sum = sum(result.posterior_beliefs)
-    if not math.isclose(belief_sum, 1.0, abs_tol=1e-6):
-        print(f"❌ t={result.timestep}: crenças não somam 1.0 ({belief_sum})")
-        all_valid = False
-
-    # CA-03: VFE não-negativa
-    if result.vfe < -1e-9:
-        print(f"❌ t={result.timestep}: VFE negativa ({result.vfe})")
-        all_valid = False
-
-    # CA-04: EFE calculado para todas as políticas
-    if len(result.efe_per_policy) != aif_matrices.n_actions:
-        print(f"❌ t={result.timestep}: EFE não calculado para todas políticas")
-        all_valid = False
-
-    # CA-05: ação selecionada minimiza EFE
-    min_efe = min(result.efe_per_policy.values())
-    selected_efe = result.efe_per_policy[result.selected_policy]
-    if not math.isclose(selected_efe, min_efe, abs_tol=1e-6):
-        print(f"❌ t={result.timestep}: ação selecionada não minimiza EFE")
-        all_valid = False
-
-if all_valid:
-    print("✅ Todos os invariantes validados (CA-02, CA-03, CA-04, CA-05)")
-
-# ============================================================================
-# CA-09: Convergência para Ação Ótima (A0)
-# ============================================================================
-print("\n" + "-" * 70)
-print("Convergência para Ação Ótima (CA-09)")
-print("-" * 70)
-
-actions_selected = [r.selected_action for r in sequence.results]
-print(f"Ações selecionadas: {actions_selected}")
-
-# Após ~10 timesteps, deve convergir para A0
-converged_to_A0 = all(a == "A0" for a in actions_selected[10:])
-print(f"Convergiu para A0 após t=10: {'✅ SIM' if converged_to_A0 else '❌ NÃO'}")
-
-# ============================================================================
-# CA-06: Reprodutibilidade
-# ============================================================================
-print("\n" + "-" * 70)
-print("Reprodutibilidade (CA-06)")
-print("-" * 70)
-
-engine2 = ActiveInferenceEngine(seed=42)
-sequence2 = engine2.run_sequence(agent_profile, observations)
-
-reproducible = all(
-    r1.posterior_beliefs == r2.posterior_beliefs
-    and r1.selected_action == r2.selected_action
-    and math.isclose(r1.vfe, r2.vfe, rel_tol=1e-9)
-    for r1, r2 in zip(sequence.results, sequence2.results)
-)
-print(f"Reprodutibilidade confirmada: {'✅ SIM' if reproducible else '❌ NÃO'}")
-
-# ============================================================================
-# Exibir evolução das crenças
-# ============================================================================
-print("\n" + "-" * 70)
-print("Evolução das Crenças e VFE")
-print("-" * 70)
-print(f"{'t':<3} {'Obs':<4} {'q(S0)':<8} {'q(S1)':<8} {'VFE':<8} {'Ação':<4}")
+print(f"\n{'t':<3} {'Obs':<4} {'q(S0)':<8} {'q(S1)':<8} {'EFE(A0)':<10} {'EFE(A1)':<10} {'ΔEFE':<10} {'Ação':<4}")
 for r in sequence.results:
+    efe_a0 = r.efe_per_policy.get("A0", float('nan'))
+    efe_a1 = r.efe_per_policy.get("A1", float('nan'))
+    delta_efe = efe_a0 - efe_a1
     print(f"{r.timestep:<3} {r.observation:<4} {r.posterior_beliefs[0]:<8.4f} "
-          f"{r.posterior_beliefs[1]:<8.4f} {r.vfe:<8.4f} {r.selected_action:<4}")
+          f"{r.posterior_beliefs[1]:<8.4f} {efe_a0:<10.4f} {efe_a1:<10.4f} "
+          f"{delta_efe:<10.4f} {r.selected_action:<4}")
 
 print("\n" + "=" * 70)
-print("✅ UC05.2 VALIDADA COM SUCESSO (Opção B)")
+print("DIAGNÓSTICO CONCLUÍDO")
 print("=" * 70)
+
+#%cd /content/drive/MyDrive/PROJETOS/ValueOS/R&D/Framework_Exp/fairgame
+#!pip install -e . -q
+
+#Executar pytest para o ActiveInferenceEngine
+!python -m pytest tests/test_active_inference.py -v
+
+# 3. Executar pytest para os atributos de qualidade
+!python -m pytest tests/test_quality_attributes.py -v
+
+# Executar a suite completa de testes para garantir que nada quebrou
+!python -m pytest tests/ -v --tb=short

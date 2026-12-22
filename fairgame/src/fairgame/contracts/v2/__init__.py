@@ -17,6 +17,7 @@ from .monte_carlo import MonteCarloProjection, StepProjection
 from .round_ledger import RoundLedger
 from .shared_decision import SharedDecisionObject
 from .temporal_graph import GraphEdge, GraphNode, TemporalKnowledgeGraph
+from .streaming_ml_config import StreamingMLConfig
 
 __all__ = [
     # Active Inference
@@ -24,6 +25,7 @@ __all__ = [
     "AgentProfile",
     "InferenceResult",
     "InferenceSequence",
+    "StreamingMLConfig",
     # Enterprise
     "EnterpriseInput",
     "Policy",
