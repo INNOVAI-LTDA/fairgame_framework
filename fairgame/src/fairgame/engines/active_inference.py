@@ -175,7 +175,7 @@ class ActiveInferenceEngine:
 
         # EFE total = epistêmico - pragmático
         # (minimizar EFE = maximizar valor pragmático e reduzir incerteza)
-        efe = epistemic_value - pragmatic_value
+        efe = epistemic_value + pragmatic_value
 
         return efe, epistemic_value, pragmatic_value
 
