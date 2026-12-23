@@ -1,5 +1,6 @@
 """Motores de decisão plugáveis (Rule, Bayesian, PMSD, Game, AIF, LLM)."""
 
+from .iterated_game import IteratedGameEngine
 from .streaming_ml import StreamingMLDetector
 from .active_inference import ActiveInferenceEngine
 from .bayesian_mc import BayesianMCEngine
@@ -14,4 +15,5 @@ __all__ = [
     "GameTheoryEngine",
     "ActiveInferenceEngine",
     "StreamingMLDetector",
+    "IteratedGameEngine",
 ]

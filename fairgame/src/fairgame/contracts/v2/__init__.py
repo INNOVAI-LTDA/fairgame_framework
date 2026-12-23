@@ -1,6 +1,16 @@
 """Contratos de dados versão 2 (estabilizados no Estágio 1)."""
 
-from .active_inference import (  # NOVO
+
+from .iterated_game import (  # NOVO
+    GameHistory,
+    IteratedGameSpec,
+    RoundOutcome,
+    Strategy,
+    TournamentResult,
+    TournamentSpec,
+)
+
+from .active_inference import ( 
     AIFMatrices,
     AgentProfile,
     InferenceResult,
@@ -59,4 +69,10 @@ __all__ = [
     # Historical
     "HistoricalSeries",
     "HistoricalDataPoint",
+    "GameHistory",
+    "IteratedGameSpec",
+    "RoundOutcome",
+    "Strategy",
+    "TournamentResult",
+    "TournamentSpec",
 ]
