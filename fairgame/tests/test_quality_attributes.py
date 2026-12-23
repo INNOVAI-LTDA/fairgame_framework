@@ -341,3 +341,132 @@ class TestQAREL01_Reproducibility:
             assert r1.selected_policy == r2.selected_policy
             assert math.isclose(r1.vfe, r2.vfe, rel_tol=1e-9)
             assert r1.efe_per_policy == r2.efe_per_policy
+            
+# ==============================================================================
+# QA-PERF-01 (Adaptado): Performance (ActiveInferenceEngine — Opção A com drift)
+# Meta: ≤ 100.0 ms (p95) para 100 timesteps com drift.
+# ==============================================================================
+
+
+class TestQAPERF01_AIF_WithDrift_Performance:
+    def test_aif_with_drift_latency_p95_under_100ms(self):
+        """Latência p95 do ActiveInference com drift é ≤ 100.0 ms para 100 timesteps."""
+        from fairgame.contracts.v2 import AIFMatrices, AgentProfile, StreamingMLConfig
+        from fairgame.engines import ActiveInferenceEngine
+        
+        # Configuração do bandit two-armed
+        aif_matrices = AIFMatrices(
+            n_states=2,
+            n_obs=2,
+            n_actions=2,
+            A=[[1.0, 0.0], [0.0, 1.0]],
+            B=[
+                [[1.0, 0.0], [1.0, 0.0]],
+                [[0.0, 1.0], [0.0, 1.0]],
+            ],
+            C=[0.9, 0.1],
+            D=[0.5, 0.5],
+        )
+        
+        agent_profile = AgentProfile(
+            agent_id="AGENT-PERF-DRIFT-TEST",
+            aif_matrices=aif_matrices,
+            action_ids=["A0", "A1"],
+            observation_ids=["O0", "O1"],
+            state_ids=["S0", "S1"],
+            vfe_tolerance=1e-6,
+            max_vfe_iterations=100,
+            efe_temperature=0.1,
+        )
+        
+        streaming_config = StreamingMLConfig(
+            drift_detection_method="cusum",
+            cusum_threshold=3.0,
+            cusum_delta=0.3,
+            ema_alpha=0.3,
+            cooldown_timesteps=3,
+        )
+        
+        engine = ActiveInferenceEngine(seed=42)
+        # Cenário com drift abrupto em t=50
+        observations = ["O0"] * 50 + ["O1"] * 50
+        latencies_ms = []
+        num_runs = 30
+        
+        for _ in range(num_runs):
+            start = time.perf_counter()
+            engine.run_sequence_with_drift(agent_profile, observations, streaming_config)
+            elapsed_ms = (time.perf_counter() - start) * 1000
+            latencies_ms.append(elapsed_ms)
+        
+        latencies_ms.sort()
+        p95_index = int(0.95 * num_runs)
+        p95_latency = latencies_ms[min(p95_index, len(latencies_ms) - 1)]
+        
+        assert p95_latency <= 100.0, (
+            f"Latência p95 do AIF com drift de {p95_latency:.3f} ms excede a meta de 100.0 ms."
+        )
+
+
+# ==============================================================================
+# QA-REL-01: Reliability (Reprodutibilidade Determinística)
+# Adicionar método test_aif_with_drift_bitwise_identity à classe TestQAREL01_Reproducibility
+# ==============================================================================
+
+
+class TestQAREL01_Reproducibility:
+    # ... (métodos existentes mantidos: rule_fuzzy, mc, pmsd, game_theory, aif) ...
+    
+    def test_aif_with_drift_bitwise_identity(self):
+        """ActiveInference com drift: Mesmo seed produz sequências idênticas."""
+        from fairgame.contracts.v2 import AIFMatrices, AgentProfile, StreamingMLConfig
+        from fairgame.engines import ActiveInferenceEngine
+        
+        aif_matrices = AIFMatrices(
+            n_states=2,
+            n_obs=2,
+            n_actions=2,
+            A=[[1.0, 0.0], [0.0, 1.0]],
+            B=[
+                [[1.0, 0.0], [1.0, 0.0]],
+                [[0.0, 1.0], [0.0, 1.0]],
+            ],
+            C=[0.9, 0.1],
+            D=[0.5, 0.5],
+        )
+        
+        agent_profile = AgentProfile(
+            agent_id="AGENT-REL-DRIFT-TEST",
+            aif_matrices=aif_matrices,
+            action_ids=["A0", "A1"],
+            observation_ids=["O0", "O1"],
+            state_ids=["S0", "S1"],
+            vfe_tolerance=1e-6,
+            max_vfe_iterations=100,
+            efe_temperature=0.1,
+        )
+        
+        streaming_config = StreamingMLConfig(
+            drift_detection_method="cusum",
+            cusum_threshold=3.0,
+            cusum_delta=0.3,
+            ema_alpha=0.3,
+            cooldown_timesteps=3,
+        )
+        
+        engine1 = ActiveInferenceEngine(seed=42)
+        engine2 = ActiveInferenceEngine(seed=42)
+        
+        # Cenário com drift abrupto em t=20
+        observations = ["O0"] * 20 + ["O1"] * 30
+        sequence1, _ = engine1.run_sequence_with_drift(agent_profile, observations, streaming_config)
+        sequence2, _ = engine2.run_sequence_with_drift(agent_profile, observations, streaming_config)
+        
+        # Verificar identidade bitwise das sequências
+        for r1, r2 in zip(sequence1.results, sequence2.results):
+            assert r1.posterior_beliefs == r2.posterior_beliefs
+            assert r1.prior_beliefs == r2.prior_beliefs
+            assert r1.selected_action == r2.selected_action
+            assert r1.selected_policy == r2.selected_policy
+            assert math.isclose(r1.vfe, r2.vfe, rel_tol=1e-9)
+            assert r1.efe_per_policy == r2.efe_per_policy
