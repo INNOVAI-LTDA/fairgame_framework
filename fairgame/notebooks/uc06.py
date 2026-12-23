@@ -256,3 +256,8 @@ for r in history_detail.rounds[:5]:
 print("\n" + "=" * 70)
 print("✅ UC06.2 VALIDADA COM SUCESSO")
 print("=" * 70)
+
+"""# Teste UC"""
+
+# Executar pytest para IteratedGameEngine
+!python -m pytest tests/test_iterated_game.py -v

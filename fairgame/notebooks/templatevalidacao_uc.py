@@ -57,4 +57,8 @@ print(f"📂 Path correto: {project_src}")
 
 """# Validação UC"""
 
-## Coloque o código que valida o UC
+# Seu script de validação aqui
+
+"""# Teste UC"""
+
+# Seu script de teste aqui
