@@ -1,4 +1,4 @@
-# Documento Completo: `R&D-TraceabilityMatrix.md` (Versão Final — UC-05 Completo)
+# Documento Completo: `R&D-TraceabilityMatrix.md` (Versão 3.0 — UC-06 Completo)
 
 **Base referencial:** *SWReq v3* — capítulo 21 (*Change Management*), seção 21.3 (*Requirements Traceability*), que estabelece que toda especificação de requisitos deve manter rastreabilidade bidirecional (forward e backward) entre requisitos de negócio, casos de uso, contratos de dados, código e testes, para viabilizar *change impact analysis* e garantir que nenhum requisito fique órfão; *SWEBOK v4* — capítulo 9 (*Software Quality*), seção 9.3 (*Software Quality Measurement*).
 
@@ -38,7 +38,7 @@ A rastreabilidade é **bidirecional** (forward e backward), conforme preconizado
 | BR-03 (Simulação agregada) | UC-03 | Contrato 1A, `flow_simulation.py`, `historical_series.py` | `engines/pmsd.py` | `tests/test_pmsd.py` (10 testes) | QA-PERF-01, QA-REL-01 | ✅ |
 | BR-04 (Rateio cooperativo e equilíbrio) | UC-04 | Contrato 3-ext (`game_specs.py`), `game_result.py` | `engines/game_theory.py` | `tests/test_game_theory.py` (14 testes) | QA-PERF-01, QA-REL-01 | ✅ |
 | BR-05 (Decisão descentralizada sob concept drift) | UC-05 | `active_inference.py` (AIFMatrices, AgentProfile, InferenceResult, InferenceSequence), `streaming_ml_config.py` | `engines/active_inference.py`, `engines/streaming_ml.py` | `tests/test_active_inference.py` (17 testes), `tests/test_streaming_ml.py` (18 testes) | QA-PERF-01, QA-REL-01 | ✅ |
-| BR-06 (Jogos iterados) | UC-06 | Contrato 4 (`round_ledger.py`) | `engines/game_theory.py` ⚠️ | ❌ | QA-SCAL-01 | ⚠️ |
+| **BR-06 (Jogos iterados)** | **UC-06** | **`iterated_game.py` (Strategy, IteratedGameSpec, RoundOutcome, GameHistory, TournamentSpec, TournamentResult)** | **`engines/iterated_game.py`** | **`tests/test_iterated_game.py` (25 testes)** | **QA-PERF-01, QA-SCAL-01, QA-REL-01** | **✅** |
 | BR-07 (LLM como agente) | UC-07 | Contrato 3, Contrato 4 | `engines/llm_agent.py` ⚠️ | ❌ | QA-EFF-01, QA-ROB-01 | ⚠️ |
 | BR-08 (Fork contrafactual) | UC-08 | Contrato 5 (`impact_graph.py`) | `simulation/fork.py` ⚠️ | ❌ | QA-INT-01 | ⚠️ |
 | BR-09 (Consolidação de impactos) | UC-09 | Contrato 5, Contrato 4 | `audit/metrics.py` ⚠️ | ❌ | QA-INT-01, QA-EFF-01 | ⚠️ |
@@ -51,13 +51,19 @@ A rastreabilidade é **bidirecional** (forward e backward), conforme preconizado
 | Contrato 1B — `ExperimentConfig` | `contracts/v2/experiment_config.py` | ✅ `tests/test_contracts.py` | UC-01 ✅, UC-02 ⚠️, UC-07 ⚠️ |
 | Contrato 2 — `TemporalKnowledgeGraph` | `contracts/v2/temporal_graph.py` | ✅ `tests/test_contracts.py` | UC-01 ✅, UC-03 ⚠️, UC-08 ⚠️ |
 | Contrato 3 — `SharedDecisionObject` | `contracts/v2/shared_decision.py` | ✅ `tests/test_contracts.py` | UC-01 ✅, UC-02 ⚠️, UC-04 ⚠️, UC-07 ⚠️ |
-| Contrato 3-ext — `GameSpec` | `contracts/v2/game_specs.py` | ✅ `tests/test_contracts.py` | UC-04 ✅, UC-06 ⚠️ |
+| Contrato 3-ext — `GameSpec` | `contracts/v2/game_specs.py` | ✅ `tests/test_contracts.py` | UC-04 ✅, UC-06 ✅ |
 | Contrato `AIFMatrices` | `contracts/v2/active_inference.py` | ✅ `tests/test_contracts.py` | UC-05 ✅ |
 | Contrato `AgentProfile` | `contracts/v2/active_inference.py` | ✅ `tests/test_contracts.py` | UC-05 ✅ |
 | Contrato `InferenceResult` | `contracts/v2/active_inference.py` | ✅ `tests/test_contracts.py` | UC-05 ✅ |
 | Contrato `InferenceSequence` | `contracts/v2/active_inference.py` | ✅ `tests/test_contracts.py` | UC-05 ✅ |
-| **Contrato `StreamingMLConfig`** | **`contracts/v2/streaming_ml_config.py`** | **✅ `tests/test_contracts.py`** | **UC-05 ✅** |
+| Contrato `StreamingMLConfig` | `contracts/v2/streaming_ml_config.py` | ✅ `tests/test_contracts.py` | UC-05 ✅ |
 | Contrato `GameResult` | `contracts/v2/game_result.py` | ✅ `tests/test_contracts.py` | UC-04 ✅ |
+| **Contrato `Strategy`** | **`contracts/v2/iterated_game.py`** | **✅ `tests/test_contracts.py`** | **UC-06 ✅** |
+| **Contrato `IteratedGameSpec`** | **`contracts/v2/iterated_game.py`** | **✅ `tests/test_contracts.py`** | **UC-06 ✅** |
+| **Contrato `RoundOutcome`** | **`contracts/v2/iterated_game.py`** | **✅ `tests/test_contracts.py`** | **UC-06 ✅** |
+| **Contrato `GameHistory`** | **`contracts/v2/iterated_game.py`** | **✅ `tests/test_contracts.py`** | **UC-06 ✅** |
+| **Contrato `TournamentSpec`** | **`contracts/v2/iterated_game.py`** | **✅ `tests/test_contracts.py`** | **UC-06 ✅** |
+| **Contrato `TournamentResult`** | **`contracts/v2/iterated_game.py`** | **✅ `tests/test_contracts.py`** | **UC-06 ✅** |
 | Contrato 4 — `RoundLedger` | `contracts/v2/round_ledger.py` | ✅ `tests/test_contracts.py` | UC-02 ✅, UC-06 ⚠️, UC-07 ⚠️ |
 | Contrato 5 — `ImpactKnowledgeGraph` | `contracts/v2/impact_graph.py` | ✅ `tests/test_contracts.py` | UC-08 ⚠️, UC-09 ⚠️ |
 | Contrato `MonteCarloProjection` | `contracts/v2/monte_carlo.py` | ✅ `tests/test_contracts.py` | UC-02 ✅ |
@@ -78,15 +84,17 @@ Esta matriz permite detectar **código órfão** (implementação sem requisito 
 | `engines/pmsd.py` | `tests/test_pmsd.py` | UC-03 | BR-03 | ✅ |
 | `engines/game_theory.py` | `tests/test_game_theory.py` | UC-04 | BR-04 | ✅ |
 | `engines/active_inference.py` | `tests/test_active_inference.py`, `tests/test_streaming_ml.py` | UC-05 | BR-05 | ✅ |
-| **`engines/streaming_ml.py`** | **`tests/test_streaming_ml.py`** | **UC-05** | **BR-05** | **✅** |
+| `engines/streaming_ml.py` | `tests/test_streaming_ml.py` | UC-05 | BR-05 | ✅ |
+| **`engines/iterated_game.py`** | **`tests/test_iterated_game.py`** | **UC-06** | **BR-06** | **✅** |
 | `contracts/v2/enterprise_input.py` | `tests/test_contracts.py` | UC-01, UC-02, UC-03 | BR-01, BR-02, BR-03 | ✅ |
 | `contracts/v2/experiment_config.py` | `tests/test_contracts.py` | UC-01 | BR-01 | ✅ |
 | `contracts/v2/temporal_graph.py` | `tests/test_contracts.py` | UC-01 | BR-01 | ✅ |
 | `contracts/v2/shared_decision.py` | `tests/test_contracts.py` | UC-01 | BR-01 | ✅ |
-| `contracts/v2/game_specs.py` | `tests/test_contracts.py` | UC-04 | BR-04 | ✅ |
+| `contracts/v2/game_specs.py` | `tests/test_contracts.py` | UC-04, UC-06 | BR-04, BR-06 | ✅ |
 | `contracts/v2/game_result.py` | `tests/test_contracts.py` | UC-04 | BR-04 | ✅ |
 | `contracts/v2/active_inference.py` | `tests/test_contracts.py` | UC-05 | BR-05 | ✅ |
-| **`contracts/v2/streaming_ml_config.py`** | **`tests/test_contracts.py`** | **UC-05** | **BR-05** | **✅** |
+| `contracts/v2/streaming_ml_config.py` | `tests/test_contracts.py` | UC-05 | BR-05 | ✅ |
+| **`contracts/v2/iterated_game.py`** | **`tests/test_contracts.py`** | **UC-06** | **BR-06** | **✅** |
 | `contracts/v2/monte_carlo.py` | `tests/test_contracts.py` | UC-02 | BR-02 | ✅ |
 | `contracts/v2/flow_simulation.py` | `tests/test_contracts.py` | UC-03 | BR-03 | ✅ |
 | `contracts/v2/historical_series.py` | `tests/test_contracts.py` | UC-02, UC-03 | BR-02, BR-03 | ✅ |
@@ -108,16 +116,16 @@ Esta matriz permite detectar **código órfão** (implementação sem requisito 
 
 | QA | Descrição | Teste Associado | UC Afetado | Status |
 |---|---|---|---|---|
-| QA-PERF-01 | Latência p95 ≤ 1.0 ms (Rule) / ≤ 50 ms (MC, AIF) / ≤ 100 ms (PMSD, AIF+drift) / ≤ 10 ms (Game) | `tests/test_quality_attributes.py` | UC-01, UC-02, UC-03, UC-04, UC-05 | ✅ |
+| QA-PERF-01 | Latência p95 ≤ 1.0 ms (Rule) / ≤ 50 ms (MC, AIF, IteratedGame match) / ≤ 100 ms (PMSD, AIF+drift, IteratedTournament) / ≤ 10 ms (Game) | `tests/test_quality_attributes.py` | UC-01, UC-02, UC-03, UC-04, UC-05, **UC-06** | ✅ |
 | QA-EFF-01 | Custo ≤ 80% do budget | ❌ (pendente de implementação do UC-07) | UC-07, UC-08, UC-09 | ❌ |
-| QA-REL-01 | 100% identidade bitwise (Rule + MC + PMSD + Game + AIF + AIF+drift) | `tests/test_quality_attributes.py` | Todos | ✅ |
+| QA-REL-01 | 100% identidade bitwise (Rule + MC + PMSD + Game + AIF + AIF+drift + **IteratedGame**) | `tests/test_quality_attributes.py` | Todos | ✅ |
 | QA-VER-01 | 100% rastreabilidade | `tests/test_quality_attributes.py` | Todos | ✅ |
 | QA-INT-01 | 0 violações contábeis | ❌ (pendente de UC-08/09) | UC-08, UC-09 | ❌ |
 | QA-MOD-01 | ≤ 100 LOC para novo motor | ❌ (verificação manual) | UC-01 a UC-07 | ❌ |
 | QA-PORT-01 | ≤ 5 arquivos para migrar | ❌ (verificação manual) | Todos | ❌ |
 | QA-INTER-01 | 100% conformidade JSON Schema | `tests/test_contracts.py` (validação Pydantic) | Todos | ✅ |
 | QA-ROB-01 | ≥ 95% cenários de erro cobertos | ❌ (pendente de error injection) | Todos | ❌ |
-| QA-SCAL-01 | n_rounds=250 em ≤ 120s | ❌ (pendente de UC-06) | UC-06 | ❌ |
+| QA-SCAL-01 | n_rounds=250 em ≤ 120s | **`tests/test_quality_attributes.py`** | **UC-06** | **✅** |
 
 ---
 
@@ -127,31 +135,37 @@ Esta matriz permite detectar **código órfão** (implementação sem requisito 
 
 | Dimensão | Total | Implementado | Em Stub | Não Iniciado | Cobertura |
 |---|---|---|---|---|---|
-| Casos de Uso | 9 | 5 (UC-01, UC-02, UC-03, UC-04, UC-05) | 4 (UC-06, UC-07, UC-08, UC-09) | — | **55%** |
-| Contratos de Dados | 17 + 1 (validators) | 18 | 0 | 0 | 100% |
-| Atributos de Qualidade | 10 | 4 (PERF, REL, VER, INTER) | 0 | 6 | 40% |
-| Testes Unitários | 8 arquivos | 8 | 0 | 0 | 100% (escopo atual) |
+| Casos de Uso | 9 | **6** (UC-01, UC-02, UC-03, UC-04, UC-05, UC-06) | 3 (UC-07, UC-08, UC-09) | — | **66%** |
+| Contratos de Dados | 23 + 1 (validators) | 24 | 0 | 0 | 100% |
+| Atributos de Qualidade | 10 | **5** (PERF, REL, VER, INTER, **SCAL**) | 0 | 5 | **50%** |
+| Testes Unitários | 9 arquivos | 9 | 0 | 0 | 100% (escopo atual) |
 
 ### 6.2. Gaps de Rastreabilidade Identificados
 
 | Gap | Descrição | Ação Recomendada | Status |
 |---|---|---|---|
 | G-11.1 | ~~UC-03 (DT-Emul) não tem contrato dedicado~~ | ✅ **Resolvido**: UC-03 implementado como `PMSDEngine` com contratos `FlowSimulationResult` e `HistoricalSeries` | ✅ |
-| G-11.2 | 6 atributos de qualidade sem testes automatizados | Endereçar conforme UCs correspondentes forem implementados | ⏳ |
+| G-11.2 | 5 atributos de qualidade sem testes automatizados | Endereçar conforme UCs correspondentes forem implementados | ⏳ |
 | G-11.3 | Stubs de motores (`llm_agent.py`) sem testes | Adicionar testes de interface (smoke tests) quando motores forem implementados | ⏳ |
-| G-11.4 | Ground truth matemático precisa de validação independente | Lição aprendida no UC-04 (Cournot n≥3) e UC-05 (fórmula do EFE) — re-derivação analítica obrigatória | ✅ |
+| G-11.4 | Ground truth matemático precisa de validação independente | Lição aprendida no UC-04 (Cournot n≥3), UC-05 (fórmula do EFE) e UC-06 (ranking de torneio dependente do contexto) — re-derivação analítica obrigatória | ✅ |
 | G-11.5 | ~~UC-05 parcialmente implementado (apenas Opção B)~~ | ✅ **Resolvido**: UC-05 completo (Opção B + Opção A) | ✅ |
 | G-11.6 | Lições aprendidas do UC-05 não consolidadas | Documentadas em `R&D-UC05B-ImplementationReport.md` (seção 7), `R&D-UC05A-ImplementationReport.md` (seção 7) e `R&D-UC05-ComparativeReport.md` (seção 9) | ✅ |
+| **G-11.7** | **QA-SCAL-01 sem teste automatizado** | **✅ Resolvido**: `test_tournament_5x250_under_120s` em `tests/test_quality_attributes.py` | **✅** |
+| **G-11.8** | **UC-06 em stub** | **✅ Resolvido**: UC-06 implementado com `IteratedGameEngine`, 6 estratégias clássicas e torneios round-robin | **✅** |
 
-### 6.3. Status Consolidado por Opção (UC-05)
+### 6.3. Status Consolidado por UC
 
-| Opção | Descrição | Status | Testes | Cobertura | Relatório |
+| UC | Descrição | Status | Testes | Cobertura | Relatório |
 |---|---|---|---|---|---|
-| B | Active Inference Puro (VFE + EFE) | ✅ Concluída | 17 testes | > 80% | `R&D-UC05B-ImplementationReport.md` |
-| A | Núcleo + Streaming ML (CUSUM, KS, EMA) | ✅ Concluída | 18 testes | > 80% | `R&D-UC05A-ImplementationReport.md` |
-| C | Deep Learning (LSTM/GRU) | ❌ Fora do escopo | — | — | — |
-
-**UC-05 completo:** Ambas as Opções B e A estão implementadas, testadas e documentadas. O relatório comparativo final está em `R&D-UC05-ComparativeReport.md`.
+| UC-01 | RuleFuzzyEngine (Regras + Fuzzy) | ✅ Concluído | 9 testes | > 80% | `R&D-UC01-AcceptanceCriteria.md` |
+| UC-02 | BayesianMCEngine (Bayesiano + Monte Carlo) | ✅ Concluído | 10 testes | > 80% | `R&D-UC02-AcceptanceCriteria.md` |
+| UC-03 | PMSDEngine (System Dynamics) | ✅ Concluído | 10 testes | > 80% | `R&D-UC03-AcceptanceCriteria.md` |
+| UC-04 | GameTheoryEngine (Teoria dos Jogos estática) | ✅ Concluído | 14 testes | > 80% | `R&D-UC04-AcceptanceCriteria.md` |
+| UC-05 | ActiveInferenceEngine (Opção B + A) | ✅ Concluído | 35 testes | > 80% | `R&D-UC05-ComparativeReport.md` |
+| **UC-06** | **IteratedGameEngine (Teoria dos Jogos iterativa)** | **✅ Concluído** | **25 testes** | **> 80%** | **`R&D-UC06-ImplementationReport.md`** |
+| UC-07 | LLMAgentEngine | ⚠️ Em stub | — | — | `R&D-LLM-Interface-Spec.md` |
+| UC-08 | Fork contrafactual | ⚠️ Em stub | — | — | — |
+| UC-09 | Consolidação de impactos | ⚠️ Em stub | — | — | — |
 
 ---
 
@@ -182,11 +196,14 @@ Conforme SWReq v3 cap. 21, a matriz deve ser atualizada em cada mudança de esco
 | `R&D-UC04-AcceptanceCriteria.md` (CA-01 a CA-10) | Seção 3.1 |
 | `R&D-UC05B-AcceptanceCriteria.md` (CA-01 a CA-10) | Seção 3.1 |
 | `R&D-UC05A-AcceptanceCriteria.md` (CA-01 a CA-20) | Seção 3.1 |
+| **`R&D-UC06-AcceptanceCriteria.md` (CA-01 a CA-10)** | **Seção 3.1** |
 | `R&D-UC05-ArchitectureDecision.md` (UC05.0) | Seções 3.1, 4 |
 | `R&D-UC05A-ArchitectureDecision.md` (UC05.5) | Seções 3.1, 4 |
+| **`R&D-UC06-ArchitectureDecision.md` (UC06.0)** | **Seções 3.1, 4** |
 | `R&D-UC05B-ImplementationReport.md` | Seções 3.1, 6.2, 6.3 |
 | `R&D-UC05A-ImplementationReport.md` | Seções 3.1, 6.2, 6.3 |
 | `R&D-UC05-ComparativeReport.md` | Seções 3.1, 6.3 |
+| **`R&D-UC06-ImplementationReport.md`** | **Seções 3.1, 6.3** |
 | `R&D-QualityAttributes.md` (QA-PERF-01 a QA-SCAL-01) | Seção 5 |
 | `R&D-LLM-Interface-Spec.md` | Seção 3.1 (UC-07) |
 | `R&D-Gaps-Stage1.md` (G-11) | Seção 1 (propósito) |
@@ -200,13 +217,14 @@ Conforme SWReq v3 cap. 21, a matriz deve ser atualizada em cada mudança de esco
 
 Este documento formaliza a matriz de rastreabilidade bidirecional do framework FAIRGAME, endereçando o gap **G-11** do `R&D-Gaps-Stage1.md`. A matriz cobre:
 
-- ✅ 5 casos de uso implementados (UC-01, UC-02, UC-03, UC-04, UC-05)
-- ⚠️ 4 casos de uso em stub (UC-06, UC-07, UC-08, UC-09)
-- ✅ 100% dos contratos de dados validados (18 contratos)
-- ✅ 4 de 10 atributos de qualidade verificados
+- ✅ **6 casos de uso implementados** (UC-01, UC-02, UC-03, UC-04, UC-05, UC-06)
+- ⚠️ 3 casos de uso em stub (UC-07, UC-08, UC-09)
+- ✅ **100% dos contratos de dados validados** (24 contratos)
+- ✅ **5 de 10 atributos de qualidade verificados** (PERF, REL, VER, INTER, SCAL)
 - ✅ 0 códigos órfãos detectados
-- ✅ UC-05 completo (Opção B + Opção A)
-- ✅ Todos os gaps G-11 resolvidos (G-11.1, G-11.4, G-11.5, G-11.6)
+- ✅ UC-05 completo (Opção B + A)
+- ✅ **UC-06 completo** (IteratedGameEngine com 6 estratégias clássicas)
+- ✅ Todos os gaps G-11 resolvidos (G-11.1, G-11.4, G-11.5, G-11.6, G-11.7, G-11.8)
 
 **Motores production-ready:**
 1. RuleFuzzyEngine (UC-01) ✅
@@ -214,6 +232,7 @@ Este documento formaliza a matriz de rastreabilidade bidirecional do framework F
 3. PMSDEngine (UC-03) ✅
 4. GameTheoryEngine (UC-04) ✅
 5. ActiveInferenceEngine (UC-05) ✅ (Opção B + A)
+6. **IteratedGameEngine (UC-06) ✅**
 
 **Suite de testes consolidada:**
 - `tests/test_rule_fuzzy.py` — 9 testes
@@ -222,9 +241,10 @@ Este documento formaliza a matriz de rastreabilidade bidirecional do framework F
 - `tests/test_game_theory.py` — 14 testes
 - `tests/test_active_inference.py` — 17 testes
 - `tests/test_streaming_ml.py` — 18 testes
-- `tests/test_quality_attributes.py` — 13 testes
+- **`tests/test_iterated_game.py` — 25 testes**
+- `tests/test_quality_attributes.py` — 17 testes
 - `tests/test_contracts.py` — 15+ testes
-- **Total: 106+ testes passando**
+- **Total: 131+ testes passando**
 
 A matriz deve ser atualizada conforme novos UCs forem implementados, seguindo as regras da seção 7.
 
@@ -239,50 +259,60 @@ A matriz deve ser atualizada conforme novos UCs forem implementados, seguindo as
 | 1.2 | 2026-12-17 | Adição de UC-03 | Desenvolvedor |
 | 1.3 | 2026-12-21 | Adição de UC-04 | Desenvolvedor |
 | 1.4 | 2026-12-23 | Adição de UC-05 Opção B; criação da seção 6.3; adição de G-11.5 e G-11.6 | Desenvolvedor |
-| **2.0** | **2026-12-23** | **UC-05 completo (Opção B + A); adição de `StreamingMLConfig` e `streaming_ml.py`; remoção de qualificação "Opção B" do UC-05; atualização de QA-PERF-01 para incluir AIF+drift; gaps G-11.5 e G-11.6 marcados como resolvidos; total de testes atualizado para 106+** | **Desenvolvedor** |
+| 2.0 | 2026-12-23 | UC-05 completo (Opção B + A); adição de `StreamingMLConfig` e `streaming_ml.py`; remoção de qualificação "Opção B" do UC-05; atualização de QA-PERF-01 para incluir AIF+drift; gaps G-11.5 e G-11.6 marcados como resolvidos; total de testes atualizado para 106+ | Desenvolvedor |
+| **3.0** | **2026-12-23** | **UC-06 completo; adição de 6 contratos (`Strategy`, `IteratedGameSpec`, `RoundOutcome`, `GameHistory`, `TournamentSpec`, `TournamentResult`) e `iterated_game.py`; QA-SCAL-01 resolvido; cobertura de UCs atualizada para 66% (6/9); cobertura de QAs atualizada para 50% (5/10); total de contratos atualizado para 24; total de testes atualizado para 131+; gaps G-11.7 e G-11.8 resolvidos** | **Desenvolvedor** |
 
 ---
 
 ### ⏸️ Pausa para Validação
 
-Documento `R&D-TraceabilityMatrix.md` (versão 2.0 — UC-05 completo) concluído com todas as atualizações necessárias:
+Documento `R&D-TraceabilityMatrix.md` (versão 3.0 — UC-06 completo) concluído com todas as atualizações necessárias:
 
 ✅ **Atualizações aplicadas:**
-1. UC-05 marcado como ✅ completo (Opção B + A) na seção 3.1
-2. Contrato `StreamingMLConfig` adicionado na seção 3.2
-3. Módulo `streaming_ml.py` adicionado na seção 4 (backward traceability)
-4. QA-PERF-01 atualizado para incluir AIF+drift (≤ 100 ms) na seção 5
-5. QA-REL-01 atualizado para incluir AIF+drift na seção 5
-6. Gap G-11.5 marcado como resolvido na seção 6.2
-7. Seção 6.3 atualizada para mostrar Opção B e A concluídas
-8. Referências aos relatórios da Opção A e comparativo adicionadas na seção 8
-9. Total de contratos atualizado para 18
-10. Total de testes atualizado para 106+
-11. Histórico de revisões atualizado (versão 2.0)
+1. UC-06 marcado como ✅ completo na seção 3.1
+2. 6 novos contratos do UC-06 adicionados na seção 3.2
+3. Módulo `iterated_game.py` adicionado na seção 4 (backward traceability)
+4. QA-PERF-01 atualizado para incluir IteratedGame (match ≤ 50 ms, torneio ≤ 100 ms)
+5. QA-SCAL-01 marcado como ✅ resolvido
+6. QA-REL-01 atualizado para incluir IteratedGame
+7. Cobertura de UCs atualizada para 66% (6/9)
+8. Cobertura de QAs atualizada para 50% (5/10)
+9. Total de contratos atualizado para 24
+10. Total de testes atualizado para 131+
+11. Novos gaps G-11.7 e G-11.8 adicionados e marcados como resolvidos
+12. Seção 6.3 expandida para consolidar status de todos os UCs
+13. Referências aos documentos do UC-06 adicionadas na seção 8
+14. Histórico de revisões atualizado (versão 3.0)
+
+Substitua o arquivo existente por esta versão.
 
 ---
 
-## Resumo Final do UC-05
+## Resumo Final do UC-06
 
-O ciclo completo do UC-05 foi concluído com sucesso:
+O ciclo completo do UC-06 foi concluído com sucesso:
 
 | Etapa | Entregável | Status |
 |---|---|---|
-| UC05.0 | `R&D-UC05-ArchitectureDecision.md` (Opção B) | ✅ |
-| UC05.1 | `R&D-UC05B-AcceptanceCriteria.md` | ✅ |
-| UC05.2 | `active_inference.py` + contratos | ✅ |
-| UC05.3 | `tests/test_active_inference.py` (17 testes) | ✅ |
-| UC05.4 | `tests/test_quality_attributes.py` (AIF) | ✅ |
-| UC05.5 | `R&D-UC05A-ArchitectureDecision.md` (Opção A) | ✅ |
-| UC05.6 | `R&D-UC05A-AcceptanceCriteria.md` | ✅ |
-| UC05.7 | `streaming_ml.py` + `StreamingMLConfig` | ✅ |
-| UC05.8 | `tests/test_streaming_ml.py` (18 testes) | ✅ |
-| UC05.9 | `R&D-UC05A-ImplementationReport.md` | ✅ |
-| UC05.10 | `R&D-UC05-ComparativeReport.md` | ✅ |
-| UC05.11 | `tests/test_quality_attributes.py` (AIF+drift) | ✅ |
-| UC05.12 | `R&D-TraceabilityMatrix.md` (versão final) | ✅ |
+| UC06.0 | `R&D-UC06-ArchitectureDecision.md` | ✅ |
+| UC06.1 | `R&D-UC06-AcceptanceCriteria.md` | ✅ |
+| UC06.2 | `iterated_game.py` + contratos | ✅ |
+| UC06.3 | `tests/test_iterated_game.py` (25 testes) | ✅ |
+| UC06.4 | `tests/test_quality_attributes.py` (IteratedGame) | ✅ |
+| UC06.5 | `R&D-UC06-ImplementationReport.md` | ✅ |
+| UC06.6 | `R&D-TraceabilityMatrix.md` (versão 3.0) | ✅ |
+
+---
+
+## Status Consolidado do Framework FAIRGAME
+
+**Cobertura atual:**
+- **66% dos casos de uso** (6 de 9)
+- **100% dos contratos de dados** (24 contratos)
+- **50% dos atributos de qualidade** (5 de 10)
+- **100% dos testes unitários** (131+ testes passando)
 
 **Próximos passos possíveis:**
-1. **UC-06** (Jogos Iterados) — Extensão do `GameTheoryEngine` com `RoundLedger`
-2. **UC-07** (LLM como Agente) — Integração com LLMs conforme `R&D-LLM-Interface-Spec.md`
-3. **Relatório Executivo Final do Estágio 2** — Consolidação dos 5 UCs implementados
+1. **UC-07** (LLMAgentEngine) — Integração com LLMs conforme `R&D-LLM-Interface-Spec.md`
+2. **UC-08** (Fork contrafactual) — Impacto de mudanças em `ImpactKnowledgeGraph`
+3. **UC-09** (Consolidação de impactos) — Métricas de auditoria em `audit/metrics.py`
