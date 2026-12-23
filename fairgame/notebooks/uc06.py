@@ -261,3 +261,6 @@ print("=" * 70)
 
 # Executar pytest para IteratedGameEngine
 !python -m pytest tests/test_iterated_game.py -v
+
+# Executar pytest para os atributos de qualidade
+!python -m pytest tests/test_quality_attributes.py -v

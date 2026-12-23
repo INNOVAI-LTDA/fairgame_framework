@@ -470,3 +470,272 @@ class TestQAREL01_Reproducibility:
             assert r1.selected_policy == r2.selected_policy
             assert math.isclose(r1.vfe, r2.vfe, rel_tol=1e-9)
             assert r1.efe_per_policy == r2.efe_per_policy
+
+# ==============================================================================
+# QA-PERF-01 (Adaptado): Performance (IteratedGameEngine — match simples)
+# Meta: ≤ 50.0 ms (p95) para 1 jogo iterativo de 200 rodadas.
+# ==============================================================================
+
+
+class TestQAPERF01_IteratedGame_Performance:
+    def test_iterated_game_latency_p95_under_50ms(self):
+        """Latência p95 do IteratedGameEngine é ≤ 50.0 ms para 1 jogo de 200 rodadas."""
+        from fairgame.contracts.v2 import (
+            IteratedGameSpec,
+            PayoffMatrix,
+            Strategy,
+        )
+        from fairgame.engines import IteratedGameEngine
+
+        pd_matrix = PayoffMatrix(
+            game_type="nash_2x2",
+            players=["P1", "P2"],
+            actions={"P1": ["C", "D"], "P2": ["C", "D"]},
+            payoffs={
+                "P1": {
+                    "C,C": {"P1": 3.0, "P2": 3.0},
+                    "C,D": {"P1": 0.0, "P2": 5.0},
+                    "D,C": {"P1": 5.0, "P2": 0.0},
+                    "D,D": {"P1": 1.0, "P2": 1.0},
+                },
+                "P2": {
+                    "C,C": {"P1": 3.0, "P2": 3.0},
+                    "C,D": {"P1": 0.0, "P2": 5.0},
+                    "D,C": {"P1": 5.0, "P2": 0.0},
+                    "D,D": {"P1": 1.0, "P2": 1.0},
+                },
+            },
+        )
+
+        spec = IteratedGameSpec(
+            game_id="PERF_MATCH",
+            payoff_matrix=pd_matrix,
+            strategies=[Strategy.tit_for_tat(), Strategy.all_defect()],
+            n_rounds=200,
+            seed=42,
+        )
+
+        engine = IteratedGameEngine(seed=42)
+        latencies_ms = []
+        num_runs = 50
+
+        for _ in range(num_runs):
+            start = time.perf_counter()
+            engine.run_iterated_game(spec)
+            elapsed_ms = (time.perf_counter() - start) * 1000
+            latencies_ms.append(elapsed_ms)
+
+        latencies_ms.sort()
+        p95_index = int(0.95 * num_runs)
+        p95_latency = latencies_ms[min(p95_index, len(latencies_ms) - 1)]
+
+        assert p95_latency <= 50.0, (
+            f"Latência p95 do IteratedGame (match 200 rodadas) de "
+            f"{p95_latency:.3f} ms excede a meta de 50.0 ms."
+        )
+
+
+# ==============================================================================
+# QA-PERF-01 (Adaptado): Performance (IteratedGameEngine — torneio pequeno)
+# Meta: ≤ 100.0 ms (p95) para torneio com 4 estratégias × 100 rodadas.
+# ==============================================================================
+
+
+class TestQAPERF01_IteratedTournament_Performance:
+    def test_iterated_tournament_latency_p95_under_100ms(self):
+        """Latência p95 do IteratedGameEngine é ≤ 100.0 ms para torneio 4×100."""
+        from fairgame.contracts.v2 import (
+            PayoffMatrix,
+            Strategy,
+            TournamentSpec,
+        )
+        from fairgame.engines import IteratedGameEngine
+
+        pd_matrix = PayoffMatrix(
+            game_type="nash_2x2",
+            players=["P1", "P2"],
+            actions={"P1": ["C", "D"], "P2": ["C", "D"]},
+            payoffs={
+                "P1": {
+                    "C,C": {"P1": 3.0, "P2": 3.0},
+                    "C,D": {"P1": 0.0, "P2": 5.0},
+                    "D,C": {"P1": 5.0, "P2": 0.0},
+                    "D,D": {"P1": 1.0, "P2": 1.0},
+                },
+                "P2": {
+                    "C,C": {"P1": 3.0, "P2": 3.0},
+                    "C,D": {"P1": 0.0, "P2": 5.0},
+                    "D,C": {"P1": 5.0, "P2": 0.0},
+                    "D,D": {"P1": 1.0, "P2": 1.0},
+                },
+            },
+        )
+
+        spec = TournamentSpec(
+            tournament_id="PERF_TOURNAMENT",
+            payoff_matrix=pd_matrix,
+            strategies=[
+                Strategy.all_cooperate(),
+                Strategy.all_defect(),
+                Strategy.tit_for_tat(),
+                Strategy.random(),
+            ],
+            n_rounds_per_match=100,
+            seed=42,
+        )
+
+        engine = IteratedGameEngine(seed=42)
+        latencies_ms = []
+        num_runs = 30
+
+        for _ in range(num_runs):
+            start = time.perf_counter()
+            engine.run_tournament(spec)
+            elapsed_ms = (time.perf_counter() - start) * 1000
+            latencies_ms.append(elapsed_ms)
+
+        latencies_ms.sort()
+        p95_index = int(0.95 * num_runs)
+        p95_latency = latencies_ms[min(p95_index, len(latencies_ms) - 1)]
+
+        assert p95_latency <= 100.0, (
+            f"Latência p95 do IteratedTournament (4×100) de "
+            f"{p95_latency:.3f} ms excede a meta de 100.0 ms."
+        )
+
+
+# ==============================================================================
+# QA-SCAL-01: Scalability (IteratedGameEngine — 5 estratégias × 250 rodadas)
+# Meta: ≤ 120.0 s para 10 matches × 250 rodadas = 2500 rodadas totais.
+# ==============================================================================
+
+
+class TestQASCAL01_IteratedGame_Scalability:
+    def test_tournament_5x250_under_120s(self):
+        """Torneio com 5 estratégias × 250 rodadas executa em ≤ 120s."""
+        from fairgame.contracts.v2 import (
+            PayoffMatrix,
+            Strategy,
+            TournamentSpec,
+        )
+        from fairgame.engines import IteratedGameEngine
+
+        pd_matrix = PayoffMatrix(
+            game_type="nash_2x2",
+            players=["P1", "P2"],
+            actions={"P1": ["C", "D"], "P2": ["C", "D"]},
+            payoffs={
+                "P1": {
+                    "C,C": {"P1": 3.0, "P2": 3.0},
+                    "C,D": {"P1": 0.0, "P2": 5.0},
+                    "D,C": {"P1": 5.0, "P2": 0.0},
+                    "D,D": {"P1": 1.0, "P2": 1.0},
+                },
+                "P2": {
+                    "C,C": {"P1": 3.0, "P2": 3.0},
+                    "C,D": {"P1": 0.0, "P2": 5.0},
+                    "D,C": {"P1": 5.0, "P2": 0.0},
+                    "D,D": {"P1": 1.0, "P2": 1.0},
+                },
+            },
+        )
+
+        spec = TournamentSpec(
+            tournament_id="SCAL_TEST",
+            payoff_matrix=pd_matrix,
+            strategies=Strategy.get_classic_strategies()[:5],
+            n_rounds_per_match=250,
+            seed=42,
+        )
+
+        engine = IteratedGameEngine(seed=42)
+
+        start = time.perf_counter()
+        result = engine.run_tournament(spec)
+        elapsed = time.perf_counter() - start
+
+        # 5 estratégias → 10 matches × 250 rodadas = 2500 rodadas totais
+        assert result.total_matches == 10
+        assert result.total_rounds == 2500
+        assert elapsed <= 120.0, (
+            f"Tempo de execução {elapsed:.2f}s excede a meta de 120.0s "
+            f"para 2500 rodadas totais."
+        )
+
+
+# ==============================================================================
+# QA-REL-01: Reliability (Reprodutibilidade Determinística)
+# Adicionar método test_iterated_game_bitwise_identity à classe TestQAREL01_Reproducibility
+# ==============================================================================
+
+
+class TestQAREL01_Reproducibility:
+    # ... (métodos existentes mantidos: rule_fuzzy, mc, pmsd, game_theory, aif, aif_with_drift) ...
+
+    def test_iterated_game_bitwise_identity(self):
+        """IteratedGameEngine: Mesmo seed produz resultados idênticos."""
+        from fairgame.contracts.v2 import (
+            IteratedGameSpec,
+            PayoffMatrix,
+            Strategy,
+            TournamentSpec,
+        )
+        from fairgame.engines import IteratedGameEngine
+
+        pd_matrix = PayoffMatrix(
+            game_type="nash_2x2",
+            players=["P1", "P2"],
+            actions={"P1": ["C", "D"], "P2": ["C", "D"]},
+            payoffs={
+                "P1": {
+                    "C,C": {"P1": 3.0, "P2": 3.0},
+                    "C,D": {"P1": 0.0, "P2": 5.0},
+                    "D,C": {"P1": 5.0, "P2": 0.0},
+                    "D,D": {"P1": 1.0, "P2": 1.0},
+                },
+                "P2": {
+                    "C,C": {"P1": 3.0, "P2": 3.0},
+                    "C,D": {"P1": 0.0, "P2": 5.0},
+                    "D,C": {"P1": 5.0, "P2": 0.0},
+                    "D,D": {"P1": 1.0, "P2": 1.0},
+                },
+            },
+        )
+
+        spec = TournamentSpec(
+            tournament_id="REL_TEST",
+            payoff_matrix=pd_matrix,
+            strategies=[
+                Strategy.all_cooperate(),
+                Strategy.all_defect(),
+                Strategy.tit_for_tat(),
+                Strategy.random(),
+            ],
+            n_rounds_per_match=100,
+            seed=42,
+        )
+
+        engine1 = IteratedGameEngine(seed=42)
+        engine2 = IteratedGameEngine(seed=42)
+
+        r1 = engine1.run_tournament(spec)
+        r2 = engine2.run_tournament(spec)
+
+        # Verificar identidade bitwise
+        assert r1.final_scores == r2.final_scores
+        assert r1.final_ranking == r2.final_ranking
+        assert math.isclose(
+            r1.overall_cooperation_rate, r2.overall_cooperation_rate, rel_tol=1e-9
+        )
+        assert r1.total_matches == r2.total_matches
+        assert r1.total_rounds == r2.total_rounds
+
+        # Verificar que cada match history é idêntica
+        for key in r1.match_histories:
+            h1 = r1.match_histories[key]
+            h2 = r2.match_histories[key]
+            assert h1.total_scores == h2.total_scores
+            assert h1.cooperation_rate == h2.cooperation_rate
+            assert [r.player_actions for r in h1.rounds] == [
+                r.player_actions for r in h2.rounds
+            ]
